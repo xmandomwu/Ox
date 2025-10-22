@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>测试Collapsed状态</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <nav class="sidebar" id="testSidebar">
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <span class="menu-icon">📊</span>
+                        <span class="menu-text">仪表盘</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <span class="menu-icon">🚨</span>
+                        <span class="menu-text">监控告警</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <div style="padding: 20px;">
+            <button onclick="toggleCollapsed()">切换Collapsed状态</button>
+            <div id="status"></div>
+        </div>
+    </div>
+    <script>
+        function toggleCollapsed() {
+            const sidebar = document.getElementById('testSidebar');
+            sidebar.classList.toggle('collapsed');
+            document.getElementById('status').textContent = 
+                '当前状态: ' + (sidebar.classList.contains('collapsed') ? 'collapsed (应该只显示图标)' : 'normal (显示图标+文字)');
+        }
+        // 显示初始状态
+        document.getElementById('status').textContent = '当前状态: normal (显示图标+文字)';
+    </script>
+</body>
+</html>

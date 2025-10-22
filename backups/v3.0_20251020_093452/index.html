@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蓝鲸观测平台</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 顶部标题栏 -->
+        <header class="header">
+            <div class="header-left">
+                <div class="platform-title">蓝鲸观测平台</div>
+                <nav class="top-nav">
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-menu="首页">首页</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-menu="告警中心">告警中心</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-menu="Issues">Issues</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-menu="我的收藏">我的收藏</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link active" data-menu="项目">项目</a>
+                    </div>
+                </nav>
+            </div>
+            <div class="header-right">
+                <!-- 可以添加用户信息、设置等 -->
+            </div>
+        </header>
+        
+        <div class="main-layout">
+            <!-- 左侧边栏导航 -->
+            <nav class="sidebar" id="sidebar">
+                <!-- 业务切换 -->
+                <div class="business-selector">
+                    <div class="business-item active" data-business="和平精英">
+                        <span>和平精英</span>
+                        <span class="dropdown-arrow">▼</span>
+                    </div>
+                    <div class="business-dropdown" id="businessDropdown">
+                        <div class="business-option">和平精英</div>
+                        <div class="business-option">王者荣耀</div>
+                        <div class="business-option">英雄联盟</div>
+                    </div>
+                </div>
+                
+                <!-- 导航菜单 -->
+                <ul class="nav-menu">
+                    <!-- 第一组：基础功能 -->
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-menu="仪表盘">
+                            <span class="menu-icon">📊</span>
+                            <span class="menu-text">仪表盘</span>
+                            <span class="pin-icon" title="可以固定菜单面板,否则鼠标移出面板自动收起">📌</span>
+                        </a>
+                    </li>
+                    
+                    <li class="nav-item has-submenu">
+                        <a href="#" class="nav-link" data-menu="监控告警">
+                            <span class="menu-icon">🚨</span>
+                            <span class="menu-text">监控告警</span>
+                            <span class="expand-arrow">▶</span>
+                        </a>
+                        <ul class="submenu">
+                            <li><a href="#" class="submenu-link" data-menu="监控配置">监控配置</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="告警处理">告警处理</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="订阅">订阅</a></li>
+                        </ul>
+                    </li>
+                    
+                    
+                    <!-- 第一组分割线 -->
+                    <li class="menu-divider"></li>
+                    
+                    <!-- 第二组：监控功能 -->
+                    <li class="nav-item has-submenu">
+                        <a href="#" class="nav-link" data-menu="数据探索">
+                            <span class="menu-icon">🔍</span>
+                            <span class="menu-text">数据探索</span>
+                            <span class="expand-arrow">▼</span>
+                        </a>
+                        <ul class="submenu expanded">
+                            <li><a href="#" class="submenu-link" data-menu="指标">指标</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="日志">日志</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="事件">事件</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="调用链">调用链</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="Profiling">Profiling</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="告警">告警</a></li>
+                        </ul>
+                    </li>
+                    
+                    <li class="nav-item has-submenu">
+                        <a href="#" class="nav-link" data-menu="前端性能监控">
+                            <span class="menu-icon">⚡</span>
+                            <span class="menu-text">前端性能监控</span>
+                            <span class="expand-arrow">▶</span>
+                        </a>
+                        <ul class="submenu">
+                            <li><a href="#" class="submenu-link" data-menu="综合拨测">综合拨测</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="客户端监控">客户端监控</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="web端监控">web端监控</a></li>
+                        </ul>
+                    </li>
+                    
+                    <li class="nav-item has-submenu">
+                        <a href="#" class="nav-link" data-menu="应用性能监控">
+                            <span class="menu-icon">📱</span>
+                            <span class="menu-text">应用性能监控 (APM)</span>
+                            <span class="expand-arrow">▶</span>
+                        </a>
+                        <ul class="submenu">
+                            <li><a href="#" class="submenu-link" data-menu="APM配置">APM配置</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="APM监控">APM监控</a></li>
+                        </ul>
+                    </li>
+                    
+                    <li class="nav-item has-submenu">
+                        <a href="#" class="nav-link" data-menu="自定义监控">
+                            <span class="menu-icon">⚙️</span>
+                            <span class="menu-text">自定义监控</span>
+                            <span class="expand-arrow">▶</span>
+                        </a>
+                        <ul class="submenu">
+                            <li><a href="#" class="submenu-link" data-menu="自定义指标">自定义指标</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="自定义事件">自定义事件</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="腾讯云监控">腾讯云监控</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="UE进程监控">UE进程监控</a></li>
+                        </ul>
+                    </li>
+                    
+                    <li class="nav-item has-submenu">
+                        <a href="#" class="nav-link" data-menu="基础监控">
+                            <span class="menu-icon">🖥️</span>
+                            <span class="menu-text">基础监控</span>
+                            <span class="expand-arrow">▶</span>
+                        </a>
+                        <ul class="submenu">
+                            <li><a href="#" class="submenu-link" data-menu="主机监控">主机监控</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="容器监控">容器监控</a></li>
+                        </ul>
+                    </li>
+                    
+                    <!-- 第二组分割线 -->
+                    <li class="menu-divider"></li>
+                    
+                    <!-- 第三组：数据管理 -->
+                    <li class="nav-item has-submenu">
+                        <a href="#" class="nav-link" data-menu="数据接入">
+                            <span class="menu-icon">📥</span>
+                            <span class="menu-text">数据接入</span>
+                            <span class="expand-arrow">▶</span>
+                        </a>
+                        <ul class="submenu">
+                            <li><a href="#" class="submenu-link" data-menu="指标数据">指标数据</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="日志数据">日志数据</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="事件数据">事件数据</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="调用链数据">调用链数据</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="Profiling数据">Profiling数据</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="eBPF采集">eBPF采集</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="导入导出">导入导出</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+            
+            <!-- 主内容区域 -->
+            <main class="main-content">
+                <!-- 面包屑导航 -->
+                <div class="breadcrumb-container">
+                    <div class="breadcrumb" id="breadcrumb">
+                        <div class="breadcrumb-item" data-level="1" data-menu="数据探索">
+                            <span class="breadcrumb-text">数据探索</span>
+                            <span class="breadcrumb-dropdown-arrow">▼</span>
+                            <div class="breadcrumb-dropdown">
+                                <div class="dropdown-option" data-menu="首页">首页</div>
+                                <div class="dropdown-option" data-menu="仪表盘">仪表盘</div>
+                                <div class="dropdown-option" data-menu="监控告警">监控告警</div>
+                                <div class="dropdown-option" data-menu="我的收藏">我的收藏</div>
+                                <div class="dropdown-option" data-menu="Issues">Issues</div>
+                                <div class="dropdown-option" data-menu="数据探索">数据探索</div>
+                                <div class="dropdown-option" data-menu="前端性能监控">前端性能监控</div>
+                                <div class="dropdown-option" data-menu="应用性能监控">应用性能监控</div>
+                                <div class="dropdown-option" data-menu="自定义监控">自定义监控</div>
+                                <div class="dropdown-option" data-menu="基础监控">基础监控</div>
+                                <div class="dropdown-option" data-menu="数据接入">数据接入</div>
+                            </div>
+                        </div>
+                        <span class="breadcrumb-separator">/</span>
+                        <div class="breadcrumb-item active" data-level="2" data-menu="指标">
+                            <span class="breadcrumb-text">指标</span>
+                            <span class="breadcrumb-dropdown-arrow">▼</span>
+                            <div class="breadcrumb-dropdown">
+                                <div class="dropdown-option" data-menu="指标">指标</div>
+                                <div class="dropdown-option" data-menu="日志">日志</div>
+                                <div class="dropdown-option" data-menu="事件">事件</div>
+                                <div class="dropdown-option" data-menu="调用链">调用链</div>
+                                <div class="dropdown-option" data-menu="Profiling">Profiling</div>
+                                <div class="dropdown-option" data-menu="告警">告警</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+                
+                <!-- 三级菜单面板 -->
+                <div class="third-level-panel" id="thirdLevelPanel">
+                    <div class="panel-title">存在三级菜单时,会多一个面板</div>
+                    <ul class="third-level-menu">
+                        <!-- 三级菜单内容将动态生成 -->
+                    </ul>
+                </div>
+                
+                <!-- 内容区域 -->
+                <div class="content-area" id="contentArea">
+                    
+                    <!-- 首页内容 -->
+                    <div class="homepage-content" id="homepageContent" style="display: none;">
+                        <!-- 搜索框 -->
+                        <div class="search-section">
+                            <div class="search-box">
+                                <span class="search-icon">🔍</span>
+                                <input type="text" placeholder="请输入IP/Trace ID/容器集群/告警ID/策略名进行搜索" class="search-input">
+                            </div>
+                        </div>
+
+                        <!-- 主要内容区域 -->
+                        <div class="homepage-grid">
+                            <!-- 第一行 -->
+                            <div class="homepage-row">
+                                <!-- 最近使用 -->
+                                <div class="homepage-card">
+                                    <h3 class="card-title">最近使用</h3>
+                                    <div class="card-content">
+                                        <div class="usage-item">
+                                            <span class="usage-icon">📊</span>
+                                            <span class="usage-text">仪表盘</span>
+                                            <span class="usage-tag">蓝鲸</span>
+                                        </div>
+                                        <div class="usage-item">
+                                            <span class="usage-icon">📈</span>
+                                            <span class="usage-text">bkrepo 监控/bkrepo-dev-media监控</span>
+                                            <span class="usage-tag">蓝鲸</span>
+                                        </div>
+                                        <div class="usage-item">
+                                            <span class="usage-icon">🔧</span>
+                                            <span class="usage-text">BK-CI 监控/IAM监控</span>
+                                            <span class="usage-tag">蓝鲸</span>
+                                        </div>
+                                        <div class="usage-item">
+                                            <span class="usage-icon">⚙️</span>
+                                            <span class="usage-text">作业平台/[BlueKing]【作业平台】DB指标</span>
+                                            <span class="usage-tag">蓝鲸</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 服务 -->
+                                <div class="homepage-card">
+                                    <h3 class="card-title">服务</h3>
+                                    <div class="card-content">
+                                        <div class="service-item">
+                                            <span class="service-text">bkop/bk_monitorv3_web</span>
+                                            <span class="service-tag">蓝鲸</span>
+                                        </div>
+                                        <div class="service-item">
+                                            <span class="service-text">bcs_k8s_40735_defaul/TestApp.HelloGo</span>
+                                            <span class="service-tag">蓝鲸</span>
+                                        </div>
+                                        <div class="service-item">
+                                            <span class="service-text">trpc-cluster-access-demo/bkm.web</span>
+                                            <span class="service-tag">蓝鲸上云环境</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 日志检索 -->
+                                <div class="homepage-card">
+                                    <h3 class="card-title">日志检索</h3>
+                                    <div class="card-content">
+                                        <div class="log-item">
+                                            <span class="log-text">[采集项]trpc_cluster_access_demo</span>
+                                            <span class="log-tag">蓝鲸</span>
+                                        </div>
+                                        <div class="log-item">
+                                            <span class="log-text">[采集项]test23</span>
+                                            <span class="log-tag">蓝鲸上云环境</span>
+                                        </div>
+                                        <div class="log-item">
+                                            <span class="log-text">[采集项]bkmonitor-backend-saas</span>
+                                            <span class="log-tag">EDTEST</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 快捷入口 -->
+                                <div class="homepage-card">
+                                    <h3 class="card-title">快捷入口</h3>
+                                    <div class="card-content">
+                                        <div class="quick-links">
+                                            <div class="quick-link">
+                                                <span class="quick-icon">📱</span>
+                                                <span class="quick-text">APM</span>
+                                            </div>
+                                            <div class="quick-link">
+                                                <span class="quick-icon">🖥️</span>
+                                                <span class="quick-text">主机监控</span>
+                                            </div>
+                                            <div class="quick-link">
+                                                <span class="quick-icon">📊</span>
+                                                <span class="quick-text">Profiling 检索</span>
+                                            </div>
+                                            <div class="quick-link">
+                                                <span class="quick-icon">🔍</span>
+                                                <span class="quick-text">Tracing 检索</span>
+                                            </div>
+                                            <div class="quick-link">
+                                                <span class="quick-icon">🚨</span>
+                                                <span class="quick-text">告警策略</span>
+                                            </div>
+                                            <div class="quick-link">
+                                                <span class="quick-icon">📈</span>
+                                                <span class="quick-text">指标检索</span>
+                                            </div>
+                                            <div class="quick-link">
+                                                <span class="quick-icon">📝</span>
+                                                <span class="quick-text">日志检索</span>
+                                            </div>
+                                        </div>
+                                        <div class="ai-search">
+                                            <input type="text" placeholder="有问题就问AI 小鲸" class="ai-input">
+                                            <span class="ai-icon">🤖</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 第二行 -->
+                            <div class="homepage-row">
+                                <!-- 最近告警事件 -->
+                                <div class="homepage-card alarm-card">
+                                    <div class="card-header">
+                                        <h3 class="card-title">最近告警事件</h3>
+                                        <div class="card-actions">
+                                            <span class="alarm-tag">蓝鲸</span>
+                                            <button class="add-btn">+ 添加业务</button>
+                                        </div>
+                                    </div>
+                                    <div class="card-content">
+                                        <div class="alarm-dropdown">
+                                            <select class="alarm-select">
+                                                <option>bkapm图表致命,预警,提醒</option>
+                                            </select>
+                                        </div>
+                                        <div class="alarm-chart">
+                                            <div class="chart-container">
+                                                <div class="chart-y-axis">
+                                                    <div class="y-label">100</div>
+                                                    <div class="y-label">80</div>
+                                                    <div class="y-label">60</div>
+                                                    <div class="y-label">40</div>
+                                                    <div class="y-label">20</div>
+                                                    <div class="y-label">0</div>
+                                                </div>
+                                                <div class="chart-area">
+                                                    <svg class="chart-svg" viewBox="0 0 400 120">
+                                                        <!-- 网格线 -->
+                                                        <defs>
+                                                            <pattern id="grid" width="40" height="20" patternUnits="userSpaceOnUse">
+                                                                <path d="M 40 0 L 0 0 0 20" fill="none" stroke="#f0f0f0" stroke-width="1"/>
+                                                            </pattern>
+                                                        </defs>
+                                                        <rect width="100%" height="100%" fill="url(#grid)" />
+                                                        
+                                                        <!-- 数据点 -->
+                                                        <circle cx="20" cy="60" r="3" fill="#ff4d4f" />
+                                                        <circle cx="60" cy="40" r="3" fill="#ff4d4f" />
+                                                        <circle cx="100" cy="80" r="3" fill="#ff4d4f" />
+                                                        <circle cx="140" cy="20" r="3" fill="#ff4d4f" />
+                                                        <circle cx="180" cy="70" r="3" fill="#ff4d4f" />
+                                                        <circle cx="220" cy="90" r="3" fill="#ff4d4f" />
+                                                        <circle cx="260" cy="30" r="3" fill="#ff4d4f" />
+                                                        <circle cx="300" cy="100" r="3" fill="#ff4d4f" />
+                                                        
+                                                        <!-- 连接线 -->
+                                                        <polyline 
+                                                            points="20,60 60,40 100,80 140,20 180,70 220,90 260,30 300,100" 
+                                                            fill="none" 
+                                                            stroke="#ff4d4f" 
+                                                            stroke-width="2"
+                                                        />
+                                                    </svg>
+                                                    <div class="chart-x-axis">
+                                                        <div class="x-label">10-12</div>
+                                                        <div class="x-label">10-13</div>
+                                                        <div class="x-label">10-14</div>
+                                                        <div class="x-label">10-15</div>
+                                                        <div class="x-label">10-16</div>
+                                                        <div class="x-label">10-17</div>
+                                                        <div class="x-label">10-18</div>
+                                                        <div class="x-label">10-19</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="chart-legend">
+                                                <div class="legend-item">
+                                                    <span class="legend-color unrecovered"></span>
+                                                    <span class="legend-text">未恢复</span>
+                                                </div>
+                                                <div class="legend-item">
+                                                    <span class="legend-color recovered"></span>
+                                                    <span class="legend-text">已恢复</span>
+                                                </div>
+                                                <div class="legend-item">
+                                                    <span class="legend-color invalidated"></span>
+                                                    <span class="legend-text">已失效</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 添加图表 -->
+                                <div class="homepage-card chart-placeholder">
+                                    <div class="placeholder-content">
+                                        <span class="placeholder-icon">+</span>
+                                        <span class="placeholder-text">添加图表</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 页脚 -->
+                        <div class="homepage-footer">
+                            <div class="footer-links">
+                                <a href="#" class="footer-link">技术支持</a>
+                                <a href="#" class="footer-link">社区论坛</a>
+                                <a href="#" class="footer-link">产品官网</a>
+                            </div>
+                            <div class="footer-copyright">
+                                Copyright © 2012 Tencent BlueKing. All Rights Reserved. 3.11.0-alpha.669
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Issues 表格内容 -->
+                    <div class="issues-content" id="issuesContent" style="display: none;">
+                        <div class="issues-header">
+                            <div class="issues-actions">
+                                <button class="btn-primary">批量操作</button>
+                                <button class="btn-secondary">导出</button>
+                            </div>
+                        </div>
+                        
+                        <div class="issues-table-container">
+                            <table class="issues-table">
+                                <thead>
+                                    <tr>
+                                        <th>Issue</th>
+                                        <th>标签</th>
+                                        <th>最后出现时间</th>
+                                        <th>最早发生时间</th>
+                                        <th>趋势</th>
+                                        <th>影响范围</th>
+                                        <th>优先级</th>
+                                        <th>状态</th>
+                                        <th>负责人</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="issue-cell">
+                                            <div class="issue-main">
+                                                <div class="issue-title">异常登录日志告警</div>
+                                                <div class="issue-subtitle">NullPointerException</div>
+                                                <div class="issue-tags">
+                                                    <span class="issue-tag new-issue">新问题</span>
+                                                    <span class="issue-tag alert-events">告警事件: 124</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="tags-cell">
+                                            <div class="tag-list">
+                                                <span class="tag">测试环境</span>
+                                                <span class="tag">BCS</span>
+                                            </div>
+                                        </td>
+                                        <td class="time-cell">15s ago</td>
+                                        <td class="time-cell">8 mo</td>
+                                        <td class="trend-cell">
+                                            <div class="trend-chart">
+                                                <div class="trend-bars">
+                                                    <div class="trend-bar" style="height: 60%"></div>
+                                                    <div class="trend-bar" style="height: 80%"></div>
+                                                    <div class="trend-bar" style="height: 40%"></div>
+                                                    <div class="trend-bar" style="height: 70%"></div>
+                                                    <div class="trend-bar" style="height: 90%"></div>
+                                                </div>
+                                                <span class="trend-value">273</span>
+                                            </div>
+                                        </td>
+                                        <td class="impact-cell">
+                                            <div class="impact-info">
+                                                <div>集群: 10001大区</div>
+                                                <div>主机: 124台</div>
+                                            </div>
+                                        </td>
+                                        <td class="priority-cell">
+                                            <span class="priority medium">中</span>
+                                        </td>
+                                        <td class="status-cell">待审核</td>
+                                        <td class="assignee-cell">
+                                            <span>未指派</span>
+                                            <span class="dropdown-arrow">▼</span>
+                                        </td>
+                                        <td class="action-cell">
+                                            <button class="btn-action">标记为已解决</button>
+                                            <span class="dropdown-arrow">▼</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="issue-cell">
+                                            <div class="issue-main">
+                                                <div class="issue-title">sn.lobby服务故障引发集群告警</div>
+                                                <div class="issue-subtitle">NullPointerException</div>
+                                                <div class="issue-tags">
+                                                    <span class="issue-tag regression-issue">回归问题</span>
+                                                    <span class="issue-tag alert-events">告警事件: 124</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="tags-cell">
+                                            <div class="tag-list">
+                                                <span class="tag">测试环境</span>
+                                                <span class="tag">集群告警</span>
+                                            </div>
+                                        </td>
+                                        <td class="time-cell">15s ago</td>
+                                        <td class="time-cell">8 mo</td>
+                                        <td class="trend-cell">
+                                            <div class="trend-chart">
+                                                <div class="trend-bars">
+                                                    <div class="trend-bar" style="height: 60%"></div>
+                                                    <div class="trend-bar" style="height: 80%"></div>
+                                                    <div class="trend-bar" style="height: 40%"></div>
+                                                    <div class="trend-bar" style="height: 70%"></div>
+                                                    <div class="trend-bar" style="height: 90%"></div>
+                                                </div>
+                                                <span class="trend-value">273</span>
+                                            </div>
+                                        </td>
+                                        <td class="impact-cell">
+                                            <div class="impact-info">
+                                                <div>cluster=BCS-K8S-41630</div>
+                                                <div>pod=lobby-755d985c86-tnjz4</div>
+                                                <div>container: 30</div>
+                                            </div>
+                                        </td>
+                                        <td class="priority-cell">
+                                            <span class="priority high">高</span>
+                                        </td>
+                                        <td class="status-cell">待审核</td>
+                                        <td class="assignee-cell">
+                                            <span>未指派</span>
+                                            <span class="dropdown-arrow">▼</span>
+                                        </td>
+                                        <td class="action-cell">
+                                            <button class="btn-action">标记为已解决</button>
+                                            <span class="dropdown-arrow">▼</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>

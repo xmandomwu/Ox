@@ -1,0 +1,1508 @@
+// 蓝鲸观测平台交互逻辑
+
+class BlueWhalePlatform {
+    constructor() {
+        this.currentMenu = '项目';
+        this.currentBusiness = '和平精英';
+        this.isSidebarPinned = false;
+        // 定义哪些菜单项有三级菜单
+        this.thirdLevelMenus = {
+            '自定义指标': ['指标插件', '数据采集', '自定义指标配置'],
+            '自定义事件': ['事件插件', '事件采集', '事件配置'],
+            '腾讯云监控': ['云监控插件', '云指标采集', '云配置'],
+            'UE进程监控': ['进程插件', '进程采集', '进程配置'],
+            '主机监控': ['主机插件', '主机采集', '主机配置'],
+            '容器监控': ['容器插件', '容器采集', '容器配置'],
+            '指标数据': ['指标插件', '指标采集', '指标配置'],
+            '日志数据': ['日志插件', '日志采集', '日志配置'],
+            '事件数据': ['事件插件', '事件采集', '事件配置'],
+            '调用链数据': ['调用链插件', '调用链采集', '调用链配置'],
+            'Profiling数据': ['Profiling插件', 'Profiling采集', 'Profiling配置'],
+            'eBPF采集': ['eBPF插件', 'eBPF采集', 'eBPF配置'],
+            '导入导出': ['导入插件', '导出插件', '配置管理']
+        };
+        
+        // 定义每个菜单的面包屑路径
+        this.menuBreadcrumbs = {
+            '项目': ['项目'],
+            '首页': ['首页'],
+            '告警中心': ['告警中心'],
+            'Issues': ['Issues'],
+            '我的收藏': ['我的收藏'],
+            '仪表盘': ['项目', '仪表盘'],
+            '监控告警': ['项目', '监控告警'],
+            '监控配置': ['项目', '监控告警', '监控配置'],
+            '告警处理': ['项目', '监控告警', '告警处理'],
+            '订阅': ['项目', '监控告警', '订阅'],
+            '数据探索': ['项目', '数据探索'],
+            '指标': ['项目', '数据探索', '指标'],
+            '日志': ['项目', '数据探索', '日志'],
+            '事件': ['项目', '数据探索', '事件'],
+            '调用链': ['项目', '数据探索', '调用链'],
+            'Profiling': ['项目', '数据探索', 'Profiling'],
+            '告警': ['项目', '数据探索', '告警'],
+            '前端性能监控': ['项目', '前端性能监控'],
+            '综合拨测': ['项目', '前端性能监控', '综合拨测'],
+            '客户端监控': ['项目', '前端性能监控', '客户端监控'],
+            'web端监控': ['项目', '前端性能监控', 'web端监控'],
+            '应用性能监控': ['项目', '应用性能监控'],
+            'APM配置': ['项目', '应用性能监控', 'APM配置'],
+            'APM监控': ['项目', '应用性能监控', 'APM监控'],
+            '自定义监控': ['项目', '自定义监控'],
+            '自定义指标': ['项目', '自定义监控', '自定义指标'],
+            '自定义事件': ['项目', '自定义监控', '自定义事件'],
+            '腾讯云监控': ['项目', '自定义监控', '腾讯云监控'],
+            'UE进程监控': ['项目', '自定义监控', 'UE进程监控'],
+            '基础监控': ['项目', '基础监控'],
+            '主机监控': ['项目', '基础监控', '主机监控'],
+            '容器监控': ['项目', '基础监控', '容器监控'],
+            '数据接入': ['项目', '数据接入'],
+            '指标数据': ['项目', '数据接入', '指标数据'],
+            '日志数据': ['项目', '数据接入', '日志数据'],
+            '事件数据': ['项目', '数据接入', '事件数据'],
+            '调用链数据': ['项目', '数据接入', '调用链数据'],
+            'Profiling数据': ['项目', '数据接入', 'Profiling数据'],
+            'eBPF采集': ['项目', '数据接入', 'eBPF采集'],
+            '导入导出': ['项目', '数据接入', '导入导出']
+        };
+        
+        // 定义同级菜单快速切换选项
+        this.quickSwitchMenus = {
+            '数据探索': ['指标', '日志', '事件', '调用链', 'Profiling', '告警'],
+            '监控告警': ['监控配置', '告警处理', '告警中心', '订阅'],
+            '前端性能监控': ['综合拨测', '客户端监控', 'web端监控'],
+            '应用性能监控': ['APM配置', 'APM监控'],
+            '自定义监控': ['自定义指标', '自定义事件', '腾讯云监控', 'UE进程监控'],
+            '基础监控': ['主机监控', '容器监控'],
+            '数据接入': ['指标数据', '日志数据', '事件数据', '调用链数据', 'Profiling数据', 'eBPF采集', '导入导出']
+        };
+        
+        this.init();
+    }
+    
+    init() {
+        this.bindEvents();
+        this.updateThirdLevelMenu();
+        // 初始化时确保sidebar显示（因为默认菜单是"项目"）
+        this.showSidebar();
+        // 初始化默认状态
+        this.selectMenu('项目');
+        // 初始化AI小鲸对话框
+        this.initAiChatWidget();
+        // 初始化仪表盘侧边栏
+        this.initDashboardSidebar();
+        // 默认选中仪表盘
+        setTimeout(() => {
+            this.selectThirdLevelMenu('仪表盘');
+        }, 200);
+        
+        // 确保数据探索菜单默认收起
+        setTimeout(() => {
+            this.collapseDataExplorationMenu();
+        }, 300);
+    }
+    
+    // 初始化AI小鲸对话框
+    initAiChatWidget() {
+        const aiChatWidget = document.getElementById('aiChatWidget');
+        const aiChatIcon = document.getElementById('aiChatIcon');
+        if (!aiChatWidget || !aiChatIcon) return;
+        
+        // 收起按钮
+        const minimizeBtn = document.getElementById('minimizeAiChat');
+        if (minimizeBtn) {
+            minimizeBtn.addEventListener('click', () => {
+                aiChatWidget.classList.add('minimized');
+                aiChatIcon.style.display = 'block';
+            });
+        }
+        
+        // 关闭按钮
+        const closeBtn = document.getElementById('closeAiChat');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                aiChatWidget.style.display = 'none';
+                aiChatIcon.style.display = 'none';
+            });
+        }
+        
+        // 点击小图标展开对话框
+        aiChatIcon.addEventListener('click', () => {
+            aiChatWidget.classList.remove('minimized');
+            aiChatIcon.style.display = 'none';
+        });
+        
+        // 绑定发送按钮事件
+        const sendBtn = aiChatWidget.querySelector('.ai-send-btn');
+        const inputField = aiChatWidget.querySelector('.ai-input-field');
+        
+        if (sendBtn && inputField) {
+            sendBtn.addEventListener('click', () => {
+                const message = inputField.value.trim();
+                if (message) {
+                    console.log('AI小鲸收到消息:', message);
+                    inputField.value = '';
+                }
+            });
+            
+            // 回车发送
+            inputField.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendBtn.click();
+                }
+            });
+        }
+        
+        // 绑定建议按钮事件
+        const promptBtns = aiChatWidget.querySelectorAll('.ai-prompt-btn');
+        promptBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const text = btn.textContent.trim();
+                console.log('点击了建议按钮:', text);
+                if (inputField) {
+                    inputField.value = text;
+                    inputField.focus();
+                }
+            });
+        });
+    }
+    
+    // 初始化仪表盘图表
+    initDashboardCharts() {
+        // 生成时间标签 (06:00-11:30, 30分钟间隔)
+        const timeLabels = [];
+        for (let hour = 6; hour <= 11; hour++) {
+            for (let minute = 0; minute < 60; minute += 30) {
+                const timeStr = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
+                timeLabels.push(timeStr);
+            }
+        }
+        
+        // 初始化GRPC QPS图表
+        this.initGrpcQpsChart(timeLabels);
+        
+        // 初始化GRPC请求时长图表
+        this.initGrpcDurationChart(timeLabels);
+        
+        // 初始化缓存命中计数图表
+        this.initCacheHitChart(timeLabels);
+        
+        // 初始化CPU使用率图表
+        this.initCpuUsageChart(timeLabels);
+        
+        // 初始化内存使用情况图表
+        this.initMemoryUsageChart(timeLabels);
+        
+        // 初始化网络流量图表
+        this.initNetworkTrafficChart(timeLabels);
+        
+        // 初始化数据库连接数图表
+        this.initDbConnectionChart(timeLabels);
+        
+        // 初始化API响应时间图表
+        this.initApiResponseChart(timeLabels);
+        
+        // 初始化错误率图表
+        this.initErrorRateChart(timeLabels);
+        
+        // 初始化磁盘IO图表
+        this.initDiskIOChart(timeLabels);
+        
+        // 初始化容器数量图表
+        this.initContainerCountChart(timeLabels);
+        
+        // 初始化服务可用性图表
+        this.initServiceAvailabilityChart(timeLabels);
+    }
+    
+    // GRPC QPS图表
+    initGrpcQpsChart(timeLabels) {
+        const ctx = document.getElementById('grpcQpsChart');
+        if (!ctx) return;
+        
+        const datasets = [
+            { label: 'BenchAppMeta', data: this.generateData(3.8, 3.86, 0.02), borderColor: '#52c41a' },
+            { label: 'BenchReleasedCl', data: this.generateData(3.8, 3.86, 0.01), borderColor: '#faad14' },
+            { label: 'GetAppID', data: this.generateData(3.8, 3.86, 0.015), borderColor: '#1890ff' },
+            { label: 'GetAppMeta', data: this.generateData(3.8, 3.86, 0.01), borderColor: '#fa8c16' },
+            { label: 'GetCredential', data: this.generateData(3.82, 3.86, 0.04), borderColor: '#f5222d' },
+            { label: 'GetCurrentCursorReminder', data: this.generateData(3.8, 3.86, 0.01), borderColor: '#722ed1' },
+            { label: 'GetReleasedCl', data: this.generateData(3.8, 3.86, 0.01), borderColor: '#1890ff' },
+            { label: 'GetReleasedHook', data: this.generateData(3.8, 3.86, 0.01), borderColor: '#52c41a' },
+            { label: 'GetReleasedKv', data: this.generateData(3.8, 3.86, 0.01), borderColor: '#faad14' }
+        ];
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: timeLabels,
+                datasets: datasets
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 3.8,
+                        max: 3.86,
+                        ticks: {
+                            stepSize: 0.02
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    }
+                }
+            }
+        });
+    }
+    
+    // GRPC请求时长图表
+    initGrpcDurationChart(timeLabels) {
+        const ctx = document.getElementById('grpcDurationChart');
+        if (!ctx) return;
+        
+        const datasets = [
+            { label: 'GetAppID', data: this.generateData(0, 200, 50), borderColor: '#52c41a' },
+            { label: 'GetAppMeta', data: this.generateData(0, 200, 30), borderColor: '#faad14' },
+            { label: 'GetCredential', data: this.generateData(0, 200, 40), borderColor: '#f5222d' },
+            { label: 'GetReleasedCl', data: this.generateData(0, 200, 35), borderColor: '#fa8c16' },
+            { label: 'GetReleasedHook', data: this.generateData(0, 200, 150), borderColor: '#1890ff' },
+            { label: 'GetReleasedKv', data: this.generateData(0, 200, 45), borderColor: '#722ed1' },
+            { label: 'GetReleasedKvValue', data: this.generateData(0, 200, 25), borderColor: '#52c41a' },
+            { label: 'ListAppReleasedGroups', data: this.generateData(0, 200, 30), borderColor: '#faad14' },
+            { label: 'ListEventsMeta', data: this.generateData(0, 200, 35), borderColor: '#1890ff' }
+        ];
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: timeLabels,
+                datasets: datasets
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 200,
+                        ticks: {
+                            stepSize: 50,
+                            callback: function(value) {
+                                return value + 'ms';
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    }
+                }
+            }
+        });
+    }
+    
+    // 缓存命中计数图表
+    initCacheHitChart(timeLabels) {
+        const ctx = document.getElementById('cacheHitChart');
+        if (!ctx) return;
+        
+        const datasets = [
+            { label: 'app-id', data: this.generateData(30, 70, 20), borderColor: '#52c41a' },
+            { label: 'app-meta', data: this.generateData(30, 70, 15), borderColor: '#faad14' },
+            { label: 'credential', data: this.generateData(30, 70, 25), borderColor: '#f5222d' },
+            { label: 'release-ci', data: this.generateData(30, 70, 18), borderColor: '#fa8c16' },
+            { label: 'release-hook', data: this.generateData(30, 70, 40), borderColor: '#1890ff' },
+            { label: 'release-kv', data: this.generateData(30, 70, 20), borderColor: '#722ed1' },
+            { label: 'released-group', data: this.generateData(30, 70, 15), borderColor: '#52c41a' }
+        ];
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: timeLabels,
+                datasets: datasets
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 30,
+                        max: 70,
+                        ticks: {
+                            stepSize: 10
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    }
+                }
+            }
+        });
+    }
+    
+    // CPU使用率图表
+    initCpuUsageChart(timeLabels) {
+        const ctx = document.getElementById('cpuUsageChart');
+        if (!ctx) return;
+        
+        const datasets = [
+            { label: 'CPU Core 1', data: this.generateData(30, 80, 20), borderColor: '#52c41a' },
+            { label: 'CPU Core 2', data: this.generateData(30, 80, 25), borderColor: '#faad14' },
+            { label: 'CPU Core 3', data: this.generateData(30, 80, 18), borderColor: '#1890ff' },
+            { label: 'CPU Core 4', data: this.generateData(30, 80, 22), borderColor: '#f5222d' }
+        ];
+        
+        this.createLineChart(ctx, timeLabels, datasets, '%');
+    }
+    
+    // 内存使用情况图表
+    initMemoryUsageChart(timeLabels) {
+        const ctx = document.getElementById('memoryUsageChart');
+        if (!ctx) return;
+        
+        const datasets = [
+            { label: '已使用内存', data: this.generateData(4000, 8000, 800), borderColor: '#f5222d' },
+            { label: '缓存', data: this.generateData(2000, 4000, 400), borderColor: '#faad14' },
+            { label: '可用内存', data: this.generateData(2000, 6000, 500), borderColor: '#52c41a' }
+        ];
+        
+        this.createLineChart(ctx, timeLabels, datasets, 'MB');
+    }
+    
+    // 网络流量图表
+    initNetworkTrafficChart(timeLabels) {
+        const ctx = document.getElementById('networkTrafficChart');
+        if (!ctx) return;
+        
+        const datasets = [
+            { label: '入站流量', data: this.generateData(100, 500, 100), borderColor: '#1890ff' },
+            { label: '出站流量', data: this.generateData(80, 400, 80), borderColor: '#52c41a' }
+        ];
+        
+        this.createLineChart(ctx, timeLabels, datasets, 'MB/s');
+    }
+    
+    // 数据库连接数图表
+    initDbConnectionChart(timeLabels) {
+        const ctx = document.getElementById('dbConnectionChart');
+        if (!ctx) return;
+        
+        const datasets = [
+            { label: 'MySQL', data: this.generateData(50, 150, 30), borderColor: '#1890ff' },
+            { label: 'Redis', data: this.generateData(100, 300, 50), borderColor: '#f5222d' },
+            { label: 'MongoDB', data: this.generateData(30, 100, 20), borderColor: '#52c41a' }
+        ];
+        
+        this.createLineChart(ctx, timeLabels, datasets, '个');
+    }
+    
+    // API响应时间图表
+    initApiResponseChart(timeLabels) {
+        const ctx = document.getElementById('apiResponseChart');
+        if (!ctx) return;
+        
+        const datasets = [
+            { label: '/api/users', data: this.generateData(50, 200, 40), borderColor: '#52c41a' },
+            { label: '/api/orders', data: this.generateData(100, 300, 60), borderColor: '#faad14' },
+            { label: '/api/products', data: this.generateData(80, 250, 50), borderColor: '#1890ff' },
+            { label: '/api/auth', data: this.generateData(30, 150, 30), borderColor: '#722ed1' }
+        ];
+        
+        this.createLineChart(ctx, timeLabels, datasets, 'ms');
+    }
+    
+    // 错误率图表
+    initErrorRateChart(timeLabels) {
+        const ctx = document.getElementById('errorRateChart');
+        if (!ctx) return;
+        
+        const datasets = [
+            { label: '4xx错误', data: this.generateData(0, 5, 1), borderColor: '#faad14' },
+            { label: '5xx错误', data: this.generateData(0, 2, 0.5), borderColor: '#f5222d' },
+            { label: '超时', data: this.generateData(0, 3, 0.8), borderColor: '#fa8c16' }
+        ];
+        
+        this.createLineChart(ctx, timeLabels, datasets, '%');
+    }
+    
+    // 磁盘IO图表
+    initDiskIOChart(timeLabels) {
+        const ctx = document.getElementById('diskIOChart');
+        if (!ctx) return;
+        
+        const datasets = [
+            { label: '读取速率', data: this.generateData(100, 500, 80), borderColor: '#1890ff' },
+            { label: '写入速率', data: this.generateData(50, 300, 60), borderColor: '#52c41a' },
+            { label: 'IOPS', data: this.generateData(1000, 3000, 500), borderColor: '#722ed1' }
+        ];
+        
+        this.createLineChart(ctx, timeLabels, datasets, 'MB/s');
+    }
+    
+    // 容器数量图表
+    initContainerCountChart(timeLabels) {
+        const ctx = document.getElementById('containerCountChart');
+        if (!ctx) return;
+        
+        const datasets = [
+            { label: 'Running', data: this.generateData(80, 120, 10), borderColor: '#52c41a' },
+            { label: 'Pending', data: this.generateData(5, 15, 3), borderColor: '#faad14' },
+            { label: 'Failed', data: this.generateData(0, 5, 2), borderColor: '#f5222d' },
+            { label: 'Succeeded', data: this.generateData(200, 300, 30), borderColor: '#1890ff' }
+        ];
+        
+        this.createLineChart(ctx, timeLabels, datasets, '个');
+    }
+    
+    // 服务可用性图表
+    initServiceAvailabilityChart(timeLabels) {
+        const ctx = document.getElementById('serviceAvailabilityChart');
+        if (!ctx) return;
+        
+        const datasets = [
+            { label: 'API Gateway', data: this.generateData(98, 100, 0.5), borderColor: '#52c41a' },
+            { label: 'Auth Service', data: this.generateData(97, 100, 0.8), borderColor: '#1890ff' },
+            { label: 'Payment Service', data: this.generateData(96, 100, 1), borderColor: '#faad14' },
+            { label: 'Notification Service', data: this.generateData(95, 100, 1.2), borderColor: '#722ed1' }
+        ];
+        
+        this.createLineChart(ctx, timeLabels, datasets, '%');
+    }
+    
+    // 通用折线图创建方法
+    createLineChart(ctx, timeLabels, datasets, unit = '') {
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: timeLabels,
+                datasets: datasets.map(ds => ({
+                    ...ds,
+                    fill: false,
+                    tension: 0.3,
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    pointHoverRadius: 4
+                }))
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return value + unit;
+                            }
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            maxRotation: 0,
+                            autoSkip: true,
+                            maxTicksLimit: 8
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            boxWidth: 12,
+                            padding: 10,
+                            font: {
+                                size: 11
+                            }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        padding: 10,
+                        titleFont: {
+                            size: 12
+                        },
+                        bodyFont: {
+                            size: 11
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // 生成模拟数据
+    generateData(min, max, variance) {
+        const data = [];
+        let current = (min + max) / 2;
+        
+        for (let i = 0; i < 12; i++) {
+            // 添加一些随机波动
+            const change = (Math.random() - 0.5) * variance;
+            current = Math.max(min, Math.min(max, current + change));
+            data.push(parseFloat(current.toFixed(2)));
+        }
+        
+        return data;
+    }
+    
+    // 初始化仪表盘侧边栏
+    initDashboardSidebar() {
+        const dashboardSidebar = document.getElementById('dashboardSidebar');
+        if (!dashboardSidebar) return;
+        
+        // 绑定搜索框事件
+        const searchInput = dashboardSidebar.querySelector('.dashboard-search-input');
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                this.filterDashboardItems(searchTerm);
+            });
+        }
+        
+        // 绑定标签过滤器事件
+        const tagInput = dashboardSidebar.querySelector('.tag-input');
+        if (tagInput) {
+            tagInput.addEventListener('input', (e) => {
+                const tag = e.target.value.toLowerCase();
+                this.filterByTag(tag);
+            });
+        }
+        
+        // 绑定新增标签按钮事件
+        const addTagBtn = dashboardSidebar.querySelector('.add-tag-btn');
+        if (addTagBtn) {
+            addTagBtn.addEventListener('click', () => {
+                console.log('添加新标签');
+            });
+        }
+        
+        // 绑定仪表盘项目点击事件
+        const dashboardItems = dashboardSidebar.querySelectorAll('.dashboard-item');
+        dashboardItems.forEach(item => {
+            item.addEventListener('click', () => {
+                // 移除其他项目的active状态
+                dashboardItems.forEach(otherItem => {
+                    otherItem.classList.remove('active');
+                });
+                // 添加当前项目的active状态
+                item.classList.add('active');
+                
+                const itemText = item.querySelector('.item-text').textContent;
+                console.log('选择仪表盘项目:', itemText);
+            });
+        });
+        
+        // 绑定分组展开/收起事件
+        const groupHeaders = dashboardSidebar.querySelectorAll('.group-header');
+        groupHeaders.forEach(header => {
+            header.addEventListener('click', () => {
+                const group = header.parentElement;
+                const groupMenu = group.querySelector('.group-menu');
+                const arrow = header.querySelector('.group-arrow');
+                
+                if (groupMenu.style.display === 'none') {
+                    groupMenu.style.display = 'block';
+                    arrow.style.transform = 'rotate(180deg)';
+                } else {
+                    groupMenu.style.display = 'none';
+                    arrow.style.transform = 'rotate(0deg)';
+                }
+            });
+        });
+        
+        // 绑定底部按钮事件
+        const footerBtns = dashboardSidebar.querySelectorAll('.footer-btn');
+        footerBtns.forEach((btn, index) => {
+            btn.addEventListener('click', () => {
+                if (index === 0) {
+                    console.log('打开消息');
+                } else {
+                    console.log('打开设置');
+                }
+            });
+        });
+    }
+    
+    // 过滤仪表盘项目
+    filterDashboardItems(searchTerm) {
+        const dashboardItems = document.querySelectorAll('.dashboard-item');
+        const dashboardGroups = document.querySelectorAll('.dashboard-group');
+        
+        dashboardItems.forEach(item => {
+            const itemText = item.querySelector('.item-text').textContent.toLowerCase();
+            if (itemText.includes(searchTerm)) {
+                item.style.display = 'flex';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+        
+        // 隐藏没有匹配项目的分组
+        dashboardGroups.forEach(group => {
+            const items = group.querySelectorAll('.dashboard-item');
+            const visibleItems = Array.from(items).filter(item => item.style.display !== 'none');
+            
+            if (visibleItems.length === 0) {
+                group.style.display = 'none';
+            } else {
+                group.style.display = 'block';
+            }
+        });
+    }
+    
+    // 按标签过滤
+    filterByTag(tag) {
+        console.log('按标签过滤:', tag);
+        // 这里可以实现标签过滤逻辑
+    }
+    
+    bindEvents() {
+        // 顶部导航菜单
+        this.bindTopNavigation();
+        
+        // 业务切换
+        this.bindBusinessSelector();
+        
+        // 导航菜单点击
+        this.bindNavigationMenu();
+        
+        // 面包屑点击
+        this.bindBreadcrumb();
+        
+        
+        // 首页固定按钮
+        this.bindPinButton();
+        
+        // 侧边栏鼠标事件
+        this.bindSidebarEvents();
+        
+        
+        // 收起状态下的hover交互
+        this.bindCollapsedHoverEvents();
+        
+        
+        
+    }
+    
+    // 业务切换器事件
+    
+    // 顶部导航菜单事件
+    bindTopNavigation() {
+        const topNav = document.querySelector('.top-nav');
+        
+        // 使用事件委托处理顶部导航菜单点击
+        topNav.addEventListener('click', (e) => {
+            const navLink = e.target.closest('.nav-link[data-menu]');
+            if (navLink) {
+                e.preventDefault();
+                const menuName = navLink.getAttribute('data-menu');
+                
+                // 更新顶部导航激活状态
+                this.updateTopNavActiveState(menuName);
+                
+                // 选择菜单
+                this.selectMenu(menuName);
+                
+                console.log('顶部导航菜单点击:', menuName);
+            }
+        });
+    }
+    
+    bindBusinessSelector() {
+        const businessItem = document.querySelector('.business-item');
+        const businessDropdown = document.getElementById('businessDropdown');
+        
+        businessItem.addEventListener('click', (e) => {
+            e.stopPropagation();
+            businessDropdown.classList.toggle('show');
+        });
+        
+        // 点击业务选项
+        document.querySelectorAll('.business-option').forEach(option => {
+            option.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const business = option.textContent;
+                this.switchBusiness(business);
+                businessDropdown.classList.remove('show');
+            });
+        });
+        
+        // 点击外部关闭下拉
+        document.addEventListener('click', () => {
+            businessDropdown.classList.remove('show');
+        });
+    }
+    
+    // 导航菜单事件
+    bindNavigationMenu() {
+        // 一级菜单点击
+        document.querySelectorAll('.nav-link[data-menu]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const menuName = link.getAttribute('data-menu');
+                const sidebar = document.getElementById('sidebar');
+                
+                // 如果侧边栏是收起状态，点击任何菜单都先展开侧边栏
+                if (sidebar.classList.contains('collapsed')) {
+                    this.expandSidebar();
+                    return; // 展开后不执行其他逻辑，让用户再次点击
+                }
+                
+                if (link.closest('.has-submenu')) {
+                    this.toggleSubmenu(link);
+                } else {
+                    this.selectMenu(menuName);
+                }
+            });
+        });
+        
+        // 二级菜单点击
+        document.querySelectorAll('.submenu-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const menuName = link.getAttribute('data-menu');
+                this.selectMenu(menuName);
+                
+                // 点击二级菜单后，一级菜单自动收起
+                const parentItem = link.closest('.has-submenu');
+                this.collapseSubmenu(parentItem);
+                
+                // 点击二级菜单后，整个左侧菜单栏自动收起（如果未固定）
+                if (!this.isSidebarPinned) {
+                    this.collapseSidebar();
+                }
+            });
+        });
+        
+        // 三级菜单点击
+        document.querySelectorAll('.third-level-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const menuName = link.getAttribute('data-menu');
+                this.selectThirdLevelMenu(menuName);
+            });
+        });
+    }
+    
+    // 面包屑事件
+    bindBreadcrumb() {
+        document.querySelectorAll('.breadcrumb-item').forEach(item => {
+            // 点击面包屑项目显示下拉菜单
+            item.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.toggleBreadcrumbDropdown(item);
+            });
+            
+            // 绑定下拉选项点击事件
+            const dropdown = item.querySelector('.breadcrumb-dropdown');
+            if (dropdown) {
+                dropdown.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                });
+                
+                dropdown.querySelectorAll('.dropdown-option').forEach(option => {
+                    option.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const menuName = option.getAttribute('data-menu');
+                        this.selectMenu(menuName);
+                        this.closeAllBreadcrumbDropdowns();
+                    });
+                });
+            }
+        });
+        
+        // 点击其他地方关闭下拉菜单
+        document.addEventListener('click', () => {
+            this.closeAllBreadcrumbDropdowns();
+        });
+    }
+    
+    
+    // 固定按钮事件
+    bindPinButton() {
+        const pinIcon = document.querySelector('.pin-icon');
+        if (pinIcon) {
+            pinIcon.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                this.togglePinSidebar();
+            });
+        }
+    }
+    
+    // 侧边栏鼠标事件
+    bindSidebarEvents() {
+        const sidebar = document.getElementById('sidebar');
+        
+        if (!this.isSidebarPinned) {
+            sidebar.addEventListener('mouseleave', () => {
+                // 鼠标移出面板自动收起（这里简化处理，实际可以收起到更小的宽度）
+                console.log('鼠标移出侧边栏');
+            });
+        }
+    }
+    
+    // 切换业务
+    
+    switchBusiness(business) {
+        this.currentBusiness = business;
+        
+        // 更新业务选择器显示
+        document.querySelector('.business-item span').textContent = business;
+        
+        // 更新三级菜单
+        this.updateThirdLevelMenu();
+        
+        
+        console.log(`切换到业务: ${business}`);
+    }
+    
+    // 切换子菜单展开/收起
+    toggleSubmenu(link) {
+        const parentItem = link.closest('.has-submenu');
+        const submenu = parentItem.querySelector('.submenu');
+        const arrow = link.querySelector('.expand-arrow');
+        
+        if (submenu.classList.contains('expanded')) {
+            this.collapseSubmenu(parentItem);
+        } else {
+            this.expandSubmenu(parentItem);
+        }
+    }
+    
+    // 展开子菜单
+    expandSubmenu(parentItem) {
+        const submenu = parentItem.querySelector('.submenu');
+        const arrow = parentItem.querySelector('.expand-arrow');
+        
+        submenu.classList.add('expanded');
+        arrow.textContent = '▼';
+        arrow.style.transform = 'rotate(0deg)';
+    }
+    
+    // 收起子菜单
+    collapseSubmenu(parentItem) {
+        const submenu = parentItem.querySelector('.submenu');
+        const arrow = parentItem.querySelector('.expand-arrow');
+        
+        submenu.classList.remove('expanded');
+        arrow.textContent = '▶';
+        arrow.style.transform = 'rotate(0deg)';
+    }
+    
+    // 选择菜单
+    selectMenu(menuName) {
+        this.currentMenu = menuName;
+        
+        // 更新菜单激活状态
+        this.updateMenuActiveState(menuName);
+        
+        // 根据菜单类型决定顶部导航激活状态
+        if (['首页', '告警中心', 'Issues', '我的收藏'].includes(menuName)) {
+            // 顶部导航菜单，直接激活对应菜单
+            this.updateTopNavActiveState(menuName);
+        } else if (menuName === '项目') {
+            // 项目菜单，激活项目
+            this.updateTopNavActiveState('项目');
+        } else {
+            // 左侧菜单的子项，保持项目激活
+            this.updateTopNavActiveState('项目');
+        }
+        
+        // 更新面包屑
+        this.updateBreadcrumb(menuName);
+        
+        // 显示Issues表格内容
+        this.updatePageContent(menuName);
+        
+        // 根据菜单类型控制左侧面板显示
+        if (menuName === '项目') {
+            // 显示左侧面板
+            this.showSidebar();
+            // 更新三级菜单面板
+            this.updateThirdLevelMenu();
+            // 默认选中仪表盘
+            setTimeout(() => {
+                this.selectThirdLevelMenu('仪表盘');
+            }, 100);
+        } else if (['首页', '告警中心', 'Issues', '我的收藏'].includes(menuName)) {
+            // 只有这些顶部导航菜单才完全隐藏左侧面板
+            this.hideSidebar();
+        } else {
+            // 对于左侧菜单的子项（如"日志"、"指标"等），只收起而不隐藏
+            this.showSidebar(); // 确保sidebar可见
+            this.collapseSidebar(); // 但收起为图标模式
+        }
+        
+        console.log(`选择菜单: ${menuName}`);
+    }
+    
+    // 更新页面内容
+    updatePageContent(menuName) {
+        const issuesContent = document.getElementById('issuesContent');
+        const homepageContent = document.getElementById('homepageContent');
+        const dashboardSidebar = document.getElementById('dashboardSidebar');
+        const dashboardContent = document.getElementById('dashboardContent');
+        
+        // 隐藏所有特殊内容
+        if (issuesContent) {
+            issuesContent.style.display = 'none';
+        }
+        if (homepageContent) {
+            homepageContent.style.display = 'none';
+        }
+        if (dashboardSidebar) {
+            dashboardSidebar.style.display = 'none';
+        }
+        if (dashboardContent) {
+            dashboardContent.style.display = 'none';
+        }
+        
+        // 根据菜单名称显示对应内容
+        if (menuName === 'Issues') {
+            if (issuesContent) {
+                issuesContent.style.display = 'block';
+            }
+        } else if (menuName === '首页') {
+            if (homepageContent) {
+                homepageContent.style.display = 'block';
+            }
+        } else if (menuName === '仪表盘') {
+            if (dashboardSidebar) {
+                dashboardSidebar.style.display = 'flex';
+            }
+            if (dashboardContent) {
+                dashboardContent.style.display = 'block';
+                // 初始化图表
+                setTimeout(() => {
+                    this.initDashboardCharts();
+                }, 100);
+            }
+        }
+    }
+    
+    // 选择三级菜单
+    selectThirdLevelMenu(menuName) {
+        // 更新三级菜单激活状态
+        document.querySelectorAll('.third-level-link').forEach(link => {
+            link.classList.remove('active');
+        });
+        
+        const activeLink = document.querySelector(`[data-menu="${menuName}"]`);
+        if (activeLink) {
+            activeLink.classList.add('active');
+        }
+        
+        // 更新面包屑，显示项目 > 仪表盘的结构
+        this.updateBreadcrumbForThirdLevel(menuName);
+        
+        // 收起数据探索菜单
+        this.collapseDataExplorationMenu();
+        
+        // 更新页面内容，显示对应的内容区域
+        this.updatePageContent(menuName);
+        
+        console.log(`选择三级菜单: ${menuName}`);
+    }
+    
+    // 更新三级菜单的面包屑
+    updateBreadcrumbForThirdLevel(menuName) {
+        const breadcrumb = document.getElementById('breadcrumb');
+        if (breadcrumb) {
+            const breadcrumbPath = ['项目', menuName];
+            
+            let breadcrumbHTML = '';
+            
+            breadcrumbPath.forEach((item, index) => {
+                if (index > 0) {
+                    breadcrumbHTML += '<span class="breadcrumb-separator">/</span>';
+                }
+                
+                const isActive = index === breadcrumbPath.length - 1;
+                const level = index + 1;
+                
+                // 根据级别生成不同的下拉选项
+                let dropdownOptions = '';
+                if (level === 1) {
+                    // 一级菜单选项（包含所有顶部导航菜单）
+                    dropdownOptions = `
+                        <div class="dropdown-option" data-menu="项目">项目</div>
+                        <div class="dropdown-option" data-menu="首页">首页</div>
+                        <div class="dropdown-option" data-menu="告警中心">告警中心</div>
+                        <div class="dropdown-option" data-menu="Issues">Issues</div>
+                        <div class="dropdown-option" data-menu="我的收藏">我的收藏</div>
+                    `;
+                } else if (level === 2) {
+                    // 二级菜单选项（项目下的所有菜单）
+                    dropdownOptions = `
+                        <div class="dropdown-option" data-menu="仪表盘">仪表盘</div>
+                        <div class="dropdown-option" data-menu="监控告警">监控告警</div>
+                        <div class="dropdown-option" data-menu="数据探索">数据探索</div>
+                        <div class="dropdown-option" data-menu="前端性能监控">前端性能监控</div>
+                        <div class="dropdown-option" data-menu="应用性能监控">应用性能监控</div>
+                        <div class="dropdown-option" data-menu="自定义监控">自定义监控</div>
+                        <div class="dropdown-option" data-menu="基础监控">基础监控</div>
+                        <div class="dropdown-option" data-menu="数据接入">数据接入</div>
+                    `;
+                }
+                
+                breadcrumbHTML += `
+                    <div class="breadcrumb-item ${isActive ? 'active' : ''}">
+                        <span class="breadcrumb-text">${item}</span>
+                        <span class="breadcrumb-dropdown-arrow">▼</span>
+                        <div class="breadcrumb-dropdown">
+                            ${dropdownOptions}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            breadcrumb.innerHTML = breadcrumbHTML;
+            
+            // 重新绑定面包屑事件
+            setTimeout(() => {
+                this.bindBreadcrumb();
+            }, 50);
+        }
+    }
+    
+    // 收起数据探索菜单
+    collapseDataExplorationMenu() {
+        const dataExplorationItem = document.querySelector('.has-submenu[data-menu="数据探索"]');
+        if (dataExplorationItem) {
+            const submenu = dataExplorationItem.querySelector('.submenu');
+            const arrow = dataExplorationItem.querySelector('.expand-arrow');
+            
+            if (submenu && arrow) {
+                submenu.style.display = 'none';
+                arrow.style.transform = 'rotate(0deg)';
+                dataExplorationItem.classList.remove('expanded');
+            }
+        }
+    }
+    
+    // 更新菜单激活状态
+    updateMenuActiveState(menuName) {
+        // 清除所有激活状态
+        document.querySelectorAll('.nav-link, .submenu-link').forEach(link => {
+            link.classList.remove('active');
+        });
+        
+        // 设置当前菜单为激活状态
+        const activeLink = document.querySelector(`[data-menu="${menuName}"]`);
+        if (activeLink) {
+            activeLink.classList.add('active');
+        }
+    }
+    
+    // 更新顶部导航激活状态
+    updateTopNavActiveState(menuName) {
+        // 清除顶部导航所有激活状态
+        document.querySelectorAll('.top-nav .nav-link').forEach(link => {
+            link.classList.remove('active');
+        });
+        
+        // 激活当前菜单
+        const activeLink = document.querySelector(`.top-nav [data-menu="${menuName}"]`);
+        if (activeLink) {
+            activeLink.classList.add('active');
+        }
+    }
+    
+    // 更新面包屑
+    updateBreadcrumb(menuName) {
+        const breadcrumb = document.getElementById('breadcrumb');
+        const breadcrumbPath = this.menuBreadcrumbs[menuName] || [menuName];
+        
+        let breadcrumbHTML = '';
+        
+        breadcrumbPath.forEach((item, index) => {
+            if (index > 0) {
+                breadcrumbHTML += '<span class="breadcrumb-separator">/</span>';
+            }
+            
+            const isActive = index === breadcrumbPath.length - 1;
+            const level = index + 1;
+            
+            // 根据级别生成不同的下拉选项
+            let dropdownOptions = '';
+            if (level === 1) {
+                // 一级菜单选项（包含所有顶部导航菜单）
+                dropdownOptions = `
+                    <div class="dropdown-option" data-menu="项目">项目</div>
+                    <div class="dropdown-option" data-menu="首页">首页</div>
+                    <div class="dropdown-option" data-menu="告警中心">告警中心</div>
+                    <div class="dropdown-option" data-menu="Issues">Issues</div>
+                    <div class="dropdown-option" data-menu="我的收藏">我的收藏</div>
+                `;
+            } else if (level === 2) {
+                // 二级菜单选项（项目下的主要模块）
+                dropdownOptions = `
+                    <div class="dropdown-option" data-menu="仪表盘">仪表盘</div>
+                    <div class="dropdown-option" data-menu="监控告警">监控告警</div>
+                    <div class="dropdown-option" data-menu="数据探索">数据探索</div>
+                    <div class="dropdown-option" data-menu="前端性能监控">前端性能监控</div>
+                    <div class="dropdown-option" data-menu="应用性能监控">应用性能监控</div>
+                    <div class="dropdown-option" data-menu="自定义监控">自定义监控</div>
+                    <div class="dropdown-option" data-menu="基础监控">基础监控</div>
+                    <div class="dropdown-option" data-menu="数据接入">数据接入</div>
+                `;
+            } else if (level === 3) {
+                // 三级菜单选项（根据二级菜单获取子菜单）
+                const parentMenu = breadcrumbPath[1]; // 获取二级菜单名称
+                const subMenus = this.quickSwitchMenus[parentMenu] || [];
+                dropdownOptions = subMenus.map(subMenu => 
+                    `<div class="dropdown-option" data-menu="${subMenu}">${subMenu}</div>`
+                ).join('');
+            }
+            
+            breadcrumbHTML += `
+                <div class="breadcrumb-item ${isActive ? 'active' : ''}" data-level="${level}" data-menu="${item}">
+                    <span class="breadcrumb-text">${item}</span>
+                    <span class="breadcrumb-dropdown-arrow">▼</span>
+                    <div class="breadcrumb-dropdown">
+                        ${dropdownOptions}
+                    </div>
+                </div>
+            `;
+        });
+        
+        // 如果当前是一级菜单，需要添加一个空的二级菜单项
+        if (breadcrumbPath.length === 1) {
+            const currentMenu = breadcrumbPath[0];
+            const subMenus = this.quickSwitchMenus[currentMenu] || [];
+            
+            if (subMenus.length > 0) {
+                // 添加分隔符
+                breadcrumbHTML += '<span class="breadcrumb-separator">/</span>';
+                
+                // 添加空的二级菜单项
+                const dropdownOptions = subMenus.map(subMenu => 
+                    `<div class="dropdown-option" data-menu="${subMenu}">${subMenu}</div>`
+                ).join('');
+                
+                breadcrumbHTML += `
+                    <div class="breadcrumb-item" data-level="2" data-menu="">
+                        <span class="breadcrumb-text placeholder">请选择</span>
+                        <span class="breadcrumb-dropdown-arrow">▼</span>
+                        <div class="breadcrumb-dropdown">
+                            ${dropdownOptions}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        breadcrumb.innerHTML = breadcrumbHTML;
+        
+        // 重新绑定事件
+        this.bindBreadcrumb();
+    }
+    
+    // 更新三级菜单
+    updateThirdLevelMenu() {
+        const thirdLevelPanel = document.getElementById('thirdLevelPanel');
+        const thirdLevelMenu = thirdLevelPanel.querySelector('.third-level-menu');
+        
+        // 检查当前菜单是否有三级菜单
+        const menus = this.thirdLevelMenus[this.currentMenu] || [];
+        
+        if (menus.length > 0) {
+            // 有三级菜单，显示面板
+            thirdLevelMenu.innerHTML = menus.map(menu => 
+                `<li><a href="#" class="third-level-link" data-menu="${menu}">${menu}</a></li>`
+            ).join('');
+            
+            // 重新绑定三级菜单事件
+            this.bindThirdLevelMenuEvents();
+            
+            // 显示三级菜单面板
+            thirdLevelPanel.classList.add('show');
+        } else {
+            // 没有三级菜单，隐藏面板
+            thirdLevelPanel.classList.remove('show');
+        }
+    }
+    
+    // 绑定三级菜单事件
+    bindThirdLevelMenuEvents() {
+        document.querySelectorAll('.third-level-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const menuName = link.getAttribute('data-menu');
+                this.selectThirdLevelMenu(menuName);
+            });
+        });
+    }
+    
+    
+    // 切换侧边栏固定状态
+    togglePinSidebar() {
+        this.isSidebarPinned = !this.isSidebarPinned;
+        const pinIcon = document.querySelector('.pin-icon');
+        
+        if (this.isSidebarPinned) {
+            pinIcon.textContent = '📍';
+            pinIcon.style.color = '#1890ff';
+        } else {
+            pinIcon.textContent = '��';
+            pinIcon.style.color = '';
+        }
+        
+        console.log(`侧边栏固定状态: ${this.isSidebarPinned ? '已固定' : '未固定'}`);
+    }
+    
+    // 收起侧边栏
+    collapseSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        sidebar.classList.add('collapsed');
+        console.log('侧边栏已收起 - 应该只显示图标');
+        console.log('sidebar display:', sidebar.style.display);
+        console.log('sidebar classList:', sidebar.classList.toString());
+    }
+    
+    // 展开侧边栏
+    expandSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        sidebar.classList.remove('collapsed');
+        console.log('侧边栏已展开');
+    }
+    
+    // 显示侧边栏
+    showSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        sidebar.style.display = 'block';
+        // 显示时移除collapsed状态，恢复完整显示
+        sidebar.classList.remove('collapsed');
+        
+        // 清理可能存在的tooltip
+        const tooltip = document.querySelector('.menu-tooltip');
+        if (tooltip) {
+            tooltip.classList.remove('show');
+        }
+        
+        // 清理可能存在的弹出菜单
+        const popupMenu = document.querySelector('.sidebar-popup-menu');
+        if (popupMenu) {
+            popupMenu.classList.remove('show');
+        }
+        
+        console.log('===== 侧边栏已显示 =====');
+        console.log('display: block, collapsed: false');
+        console.log('应该显示完整菜单（图标+文字）');
+    }
+    
+    // 隐藏侧边栏
+    hideSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        sidebar.style.display = 'none';
+        
+        // 清理可能存在的tooltip
+        const tooltip = document.querySelector('.menu-tooltip');
+        if (tooltip) {
+            tooltip.classList.remove('show');
+        }
+        
+        // 清理可能存在的弹出菜单
+        const popupMenu = document.querySelector('.sidebar-popup-menu');
+        if (popupMenu) {
+            popupMenu.classList.remove('show');
+        }
+        
+        console.log('===== 侧边栏已隐藏 =====');
+        console.log('display: none');
+        console.log('sidebar完全不可见');
+    }
+    
+    // 切换侧边栏显示状态
+    toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        if (sidebar.classList.contains('collapsed')) {
+            this.expandSidebar();
+        } else {
+            this.collapseSidebar();
+        }
+    }
+    
+    
+    
+    
+    // 切换面包屑下拉菜单
+    toggleBreadcrumbDropdown(item) {
+        const dropdown = item.querySelector('.breadcrumb-dropdown');
+        if (dropdown) {
+            // 关闭其他下拉菜单
+            this.closeAllBreadcrumbDropdowns();
+            
+            // 切换当前下拉菜单
+            dropdown.classList.toggle('show');
+        }
+    }
+    
+    // 关闭所有面包屑下拉菜单
+    closeAllBreadcrumbDropdowns() {
+        document.querySelectorAll('.breadcrumb-dropdown').forEach(dropdown => {
+            dropdown.classList.remove('show');
+        });
+    }
+    
+    // 收起状态下的hover交互事件
+    bindCollapsedHoverEvents() {
+        const sidebar = document.getElementById('sidebar');
+        const navLinks = document.querySelectorAll('.nav-link');
+        
+        // 创建工具提示元素
+        const tooltip = document.createElement('div');
+        tooltip.className = 'menu-tooltip';
+        sidebar.appendChild(tooltip);
+        
+        // 创建弹出菜单元素
+        const popupMenu = document.createElement('div');
+        popupMenu.className = 'sidebar-popup-menu';
+        sidebar.appendChild(popupMenu);
+        
+        let hoverTimeout = null;
+        let currentHoverLink = null;
+        
+        navLinks.forEach(link => {
+            const menuName = link.getAttribute('data-menu');
+            const isSubmenuParent = link.closest('.has-submenu');
+            
+            link.addEventListener('mouseenter', (e) => {
+                if (!sidebar.classList.contains('collapsed')) return;
+                
+                // 清除之前的延迟隐藏
+                if (hoverTimeout) {
+                    clearTimeout(hoverTimeout);
+                    hoverTimeout = null;
+                }
+                
+                currentHoverLink = link;
+                const rect = link.getBoundingClientRect();
+                const sidebarRect = sidebar.getBoundingClientRect();
+                
+                // 显示工具提示
+                tooltip.textContent = menuName;
+                tooltip.style.top = `${rect.top - sidebarRect.top}px`;
+                tooltip.classList.add('show');
+                
+                // 如果有子菜单，显示弹出菜单
+                if (isSubmenuParent) {
+                    this.showSubmenuPopup(menuName, rect, sidebarRect, popupMenu);
+                } else {
+                    // 没有子菜单时隐藏弹出菜单
+                    popupMenu.classList.remove('show');
+                }
+            });
+            
+            link.addEventListener('mouseleave', (e) => {
+                if (!sidebar.classList.contains('collapsed')) return;
+                
+                // 延迟隐藏，给用户时间移动到弹出菜单
+                hoverTimeout = setTimeout(() => {
+                    // 检查鼠标是否在弹出菜单上
+                    if (!popupMenu.matches(':hover') && currentHoverLink !== link) {
+                        tooltip.classList.remove('show');
+                        popupMenu.classList.remove('show');
+                        currentHoverLink = null;
+                    }
+                }, 150);
+            });
+        });
+        
+        // 弹出菜单的hover事件
+        popupMenu.addEventListener('mouseenter', () => {
+            // 清除隐藏延迟
+            if (hoverTimeout) {
+                clearTimeout(hoverTimeout);
+                hoverTimeout = null;
+            }
+            popupMenu.classList.add('show');
+            if (currentHoverLink) {
+                const rect = currentHoverLink.getBoundingClientRect();
+                const sidebarRect = sidebar.getBoundingClientRect();
+                tooltip.style.top = `${rect.top - sidebarRect.top}px`;
+                tooltip.classList.add('show');
+            }
+        });
+        
+        popupMenu.addEventListener('mouseleave', () => {
+            // 延迟隐藏弹出菜单
+            hoverTimeout = setTimeout(() => {
+                popupMenu.classList.remove('show');
+                tooltip.classList.remove('show');
+                currentHoverLink = null;
+            }, 150);
+        });
+    }
+    
+    // 显示子菜单弹出框
+    showSubmenuPopup(menuName, linkRect, sidebarRect, popupMenu) {
+        const submenuItems = this.quickSwitchMenus[menuName];
+        if (!submenuItems || submenuItems.length === 0) return;
+        
+        // 构建弹出菜单HTML
+        let popupHTML = `<div class="popup-menu-header">${menuName}</div>`;
+        popupHTML += '<ul class="popup-menu-list">';
+        
+        submenuItems.forEach(item => {
+            popupHTML += `
+                <li class="popup-menu-item">
+                    <a href="#" class="popup-menu-link" data-menu="${item}">${item}</a>
+                </li>
+            `;
+        });
+        
+        popupHTML += '</ul>';
+        
+        popupMenu.innerHTML = popupHTML;
+        popupMenu.style.top = `${linkRect.top - sidebarRect.top}px`;
+        popupMenu.classList.add('show');
+        
+        // 绑定弹出菜单项的点击事件
+        popupMenu.querySelectorAll('.popup-menu-link').forEach(link => {
+            // 移除之前的事件监听器
+            link.removeEventListener('click', this.handlePopupMenuClick);
+            
+            // 添加新的事件监听器
+            this.handlePopupMenuClick = (e) => {
+                e.preventDefault();
+                const menuItem = link.getAttribute('data-menu');
+                this.selectMenu(menuItem);
+                popupMenu.classList.remove('show');
+                const tooltip = document.querySelector('.menu-tooltip');
+                if (tooltip) {
+                    tooltip.classList.remove('show');
+                }
+            };
+            
+            link.addEventListener('click', this.handlePopupMenuClick);
+        });
+    }
+    
+    
+}
+
+// 页面加载完成后初始化
+document.addEventListener('DOMContentLoaded', () => {
+    new BlueWhalePlatform();
+});

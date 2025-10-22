@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蓝鲸观测平台</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 顶部标题栏 -->
+        <header class="header">
+            <div class="header-left">
+                <div class="platform-title">蓝鲸观测平台</div>
+                <nav class="top-nav">
+                    <div class="nav-item">
+                        <a href="#" class="nav-link active" data-menu="项目">项目</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-menu="首页">首页</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-menu="告警中心">告警中心</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-menu="Issues">Issues</a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="#" class="nav-link" data-menu="我的收藏">我的收藏</a>
+                    </div>
+                </nav>
+            </div>
+            <div class="header-right">
+                <!-- 可以添加用户信息、设置等 -->
+            </div>
+        </header>
+        
+        <div class="main-layout">
+            <!-- 左侧边栏导航 -->
+            <nav class="sidebar" id="sidebar">
+                <!-- 业务切换 -->
+                <div class="business-selector">
+                    <div class="business-item active" data-business="和平精英">
+                        <span>和平精英</span>
+                        <span class="dropdown-arrow">▼</span>
+                    </div>
+                    <div class="business-dropdown" id="businessDropdown">
+                        <div class="business-option">和平精英</div>
+                        <div class="business-option">王者荣耀</div>
+                        <div class="business-option">英雄联盟</div>
+                    </div>
+                </div>
+                
+                <!-- 导航菜单 -->
+                <ul class="nav-menu">
+                    <!-- 第一组：基础功能 -->
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-menu="仪表盘">
+                            <span class="menu-icon">📊</span>
+                            <span class="menu-text">仪表盘</span>
+                        </a>
+                    </li>
+                    
+                    <li class="nav-item has-submenu">
+                        <a href="#" class="nav-link" data-menu="监控告警">
+                            <span class="menu-icon">🚨</span>
+                            <span class="menu-text">监控告警</span>
+                            <span class="expand-arrow">▶</span>
+                        </a>
+                        <ul class="submenu">
+                            <li><a href="#" class="submenu-link" data-menu="监控配置">监控配置</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="告警处理">告警处理</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="订阅">订阅</a></li>
+                        </ul>
+                    </li>
+                    
+                    
+                    <!-- 第一组分割线 -->
+                    <li class="menu-divider"></li>
+                    
+                    <!-- 第二组：监控功能 -->
+                    <li class="nav-item has-submenu">
+                        <a href="#" class="nav-link" data-menu="数据探索">
+                            <span class="menu-icon">🔍</span>
+                            <span class="menu-text">数据探索</span>
+                            <span class="expand-arrow">▼</span>
+                        </a>
+                        <ul class="submenu expanded">
+                            <li><a href="#" class="submenu-link" data-menu="指标">指标</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="日志">日志</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="事件">事件</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="调用链">调用链</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="Profiling">Profiling</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="告警">告警</a></li>
+                        </ul>
+                    </li>
+                    
+                    <li class="nav-item has-submenu">
+                        <a href="#" class="nav-link" data-menu="前端性能监控">
+                            <span class="menu-icon">⚡</span>
+                            <span class="menu-text">前端性能监控</span>
+                            <span class="expand-arrow">▶</span>
+                        </a>
+                        <ul class="submenu">
+                            <li><a href="#" class="submenu-link" data-menu="综合拨测">综合拨测</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="客户端监控">客户端监控</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="web端监控">web端监控</a></li>
+                        </ul>
+                    </li>
+                    
+                    <li class="nav-item has-submenu">
+                        <a href="#" class="nav-link" data-menu="应用性能监控">
+                            <span class="menu-icon">📱</span>
+                            <span class="menu-text">应用性能监控 (APM)</span>
+                            <span class="expand-arrow">▶</span>
+                        </a>
+                        <ul class="submenu">
+                            <li><a href="#" class="submenu-link" data-menu="APM配置">APM配置</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="APM监控">APM监控</a></li>
+                        </ul>
+                    </li>
+                    
+                    <li class="nav-item has-submenu">
+                        <a href="#" class="nav-link" data-menu="自定义监控">
+                            <span class="menu-icon">⚙️</span>
+                            <span class="menu-text">自定义监控</span>
+                            <span class="expand-arrow">▶</span>
+                        </a>
+                        <ul class="submenu">
+                            <li><a href="#" class="submenu-link" data-menu="自定义指标">自定义指标</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="自定义事件">自定义事件</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="腾讯云监控">腾讯云监控</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="UE进程监控">UE进程监控</a></li>
+                        </ul>
+                    </li>
+                    
+                    <li class="nav-item has-submenu">
+                        <a href="#" class="nav-link" data-menu="基础监控">
+                            <span class="menu-icon">🖥️</span>
+                            <span class="menu-text">基础监控</span>
+                            <span class="expand-arrow">▶</span>
+                        </a>
+                        <ul class="submenu">
+                            <li><a href="#" class="submenu-link" data-menu="主机监控">主机监控</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="容器监控">容器监控</a></li>
+                        </ul>
+                    </li>
+                    
+                    <!-- 第二组分割线 -->
+                    <li class="menu-divider"></li>
+                    
+                    <!-- 第三组：数据管理 -->
+                    <li class="nav-item has-submenu">
+                        <a href="#" class="nav-link" data-menu="数据接入">
+                            <span class="menu-icon">📥</span>
+                            <span class="menu-text">数据接入</span>
+                            <span class="expand-arrow">▶</span>
+                        </a>
+                        <ul class="submenu">
+                            <li><a href="#" class="submenu-link" data-menu="指标数据">指标数据</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="日志数据">日志数据</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="事件数据">事件数据</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="调用链数据">调用链数据</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="Profiling数据">Profiling数据</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="eBPF采集">eBPF采集</a></li>
+                            <li><a href="#" class="submenu-link" data-menu="导入导出">导入导出</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+            
+            <!-- 主内容区域 -->
+            <main class="main-content">
+                <!-- 面包屑导航 -->
+                <div class="breadcrumb-container">
+                    <div class="breadcrumb" id="breadcrumb">
+                        <div class="breadcrumb-item" data-level="1" data-menu="数据探索">
+                            <span class="breadcrumb-text">数据探索</span>
+                            <span class="breadcrumb-dropdown-arrow">▼</span>
+                            <div class="breadcrumb-dropdown">
+                                <div class="dropdown-option" data-menu="首页">首页</div>
+                                <div class="dropdown-option" data-menu="仪表盘">仪表盘</div>
+                                <div class="dropdown-option" data-menu="监控告警">监控告警</div>
+                                <div class="dropdown-option" data-menu="我的收藏">我的收藏</div>
+                                <div class="dropdown-option" data-menu="Issues">Issues</div>
+                                <div class="dropdown-option" data-menu="数据探索">数据探索</div>
+                                <div class="dropdown-option" data-menu="前端性能监控">前端性能监控</div>
+                                <div class="dropdown-option" data-menu="应用性能监控">应用性能监控</div>
+                                <div class="dropdown-option" data-menu="自定义监控">自定义监控</div>
+                                <div class="dropdown-option" data-menu="基础监控">基础监控</div>
+                                <div class="dropdown-option" data-menu="数据接入">数据接入</div>
+                            </div>
+                        </div>
+                        <span class="breadcrumb-separator">/</span>
+                        <div class="breadcrumb-item active" data-level="2" data-menu="指标">
+                            <span class="breadcrumb-text">指标</span>
+                            <span class="breadcrumb-dropdown-arrow">▼</span>
+                            <div class="breadcrumb-dropdown">
+                                <div class="dropdown-option" data-menu="指标">指标</div>
+                                <div class="dropdown-option" data-menu="日志">日志</div>
+                                <div class="dropdown-option" data-menu="事件">事件</div>
+                                <div class="dropdown-option" data-menu="调用链">调用链</div>
+                                <div class="dropdown-option" data-menu="Profiling">Profiling</div>
+                                <div class="dropdown-option" data-menu="告警">告警</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+                
+                <!-- 三级菜单面板 -->
+                <div class="third-level-panel" id="thirdLevelPanel">
+                    <div class="panel-title">存在三级菜单时,会多一个面板</div>
+                    <ul class="third-level-menu">
+                        <!-- 三级菜单内容将动态生成 -->
+                    </ul>
+                </div>
+                
+                <!-- 内容区域 -->
+                <div class="content-area" id="contentArea">
+                    <h2 id="currentPageTitle">指标</h2>
+                    <p>当前页面内容区域</p>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
