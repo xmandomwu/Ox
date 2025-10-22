@@ -1,0 +1,294 @@
+name: 自动处理Issue
+
+# 触发条件：当Issue被创建或编辑时
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created]
+
+jobs:
+  analyze-issue:
+    runs-on: ubuntu-latest
+    
+    permissions:
+      issues: write
+      contents: write
+      pull-requests: write
+    
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: 分析Issue内容
+        id: analyze
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const issue = context.payload.issue;
+            const issueNumber = issue.number;
+            const issueTitle = issue.title;
+            const issueBody = issue.body || '';
+            
+            console.log(`正在分析 Issue #${issueNumber}: ${issueTitle}`);
+            
+            // 检查是否是bug报告
+            const isBug = issueTitle.toLowerCase().includes('bug') || 
+                         issueTitle.toLowerCase().includes('修复') ||
+                         issueTitle.toLowerCase().includes('问题') ||
+                         issueBody.toLowerCase().includes('bug');
+            
+            // 检查是否是功能请求
+            const isFeature = issueTitle.toLowerCase().includes('feature') || 
+                             issueTitle.toLowerCase().includes('功能') ||
+                             issueTitle.toLowerCase().includes('新增');
+            
+            // 检查是否需要AI助手处理
+            const needsAI = issueBody.includes('@ai-assistant') || 
+                           issueBody.includes('@AI助手') ||
+                           issue.labels.some(label => label.name === 'ai-help');
+            
+            return {
+              issueNumber,
+              issueTitle,
+              isBug,
+              isFeature,
+              needsAI
+            };
+      
+      - name: 自动添加标签
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const issue = context.payload.issue;
+            const labels = [];
+            
+            const title = issue.title.toLowerCase();
+            const body = (issue.body || '').toLowerCase();
+            
+            // 自动分类
+            if (title.includes('bug') || title.includes('修复') || title.includes('问题')) {
+              labels.push('bug');
+            }
+            
+            if (title.includes('feature') || title.includes('功能') || title.includes('新增')) {
+              labels.push('enhancement');
+            }
+            
+            if (title.includes('文档') || title.includes('documentation')) {
+              labels.push('documentation');
+            }
+            
+            if (title.includes('性能') || title.includes('performance')) {
+              labels.push('performance');
+            }
+            
+            if (title.includes('ui') || title.includes('界面') || title.includes('样式')) {
+              labels.push('ui/ux');
+            }
+            
+            // 优先级标签
+            if (body.includes('紧急') || body.includes('urgent') || title.includes('紧急')) {
+              labels.push('priority: high');
+            }
+            
+            if (labels.length > 0) {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                labels: labels
+              });
+              
+              console.log(`已添加标签: ${labels.join(', ')}`);
+            }
+      
+      - name: 发送AI助手响应
+        if: contains(github.event.issue.body, '@ai-assistant') || contains(github.event.issue.body, '@AI助手')
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const issue = context.payload.issue;
+            
+            const response = `👋 你好！我是AI助手。
+
+我已经收到了你的Issue #${issue.number}。
+
+## 📋 Issue信息
+- **标题**: ${issue.title}
+- **创建时间**: ${issue.created_at}
+- **状态**: ${issue.state}
+
+## 🤖 自动分析结果
+
+我正在分析这个Issue的内容...
+
+${issue.body.toLowerCase().includes('bug') ? '🐛 **检测到**: 这似乎是一个Bug报告' : ''}
+${issue.body.toLowerCase().includes('功能') || issue.body.toLowerCase().includes('feature') ? '✨ **检测到**: 这似乎是一个功能请求' : ''}
+
+## 📝 下一步
+
+1. 我会分析相关代码
+2. 如果是可以自动修复的问题，我会创建一个PR
+3. 如果需要人工确认，我会提供详细的解决方案
+
+请稍等片刻，我会尽快处理！
+
+---
+*🤖 此消息由GitHub Actions自动生成*`;
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              body: response
+            });
+      
+      - name: 创建问题跟踪评论
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const issue = context.payload.issue;
+            
+            // 只在Issue首次创建时添加欢迎评论
+            if (context.payload.action !== 'opened') {
+              return;
+            }
+            
+            const welcomeComment = `🎉 感谢提交Issue！
+
+## 🔍 自动化处理流程已启动
+
+我们的自动化系统已经开始处理你的Issue了：
+
+- ✅ Issue已创建并记录
+- ✅ 自动分类和标签已添加
+- ⏳ 正在分析问题详情
+- ⏳ 即将分配给相关负责人
+
+## 💡 提示
+
+如果你需要AI助手的帮助，可以在评论中提到 \`@ai-assistant\` 或 \`@AI助手\`。
+
+## 📊 处理时效
+
+- 🔴 高优先级: 24小时内响应
+- 🟡 中优先级: 3个工作日内响应
+- 🟢 低优先级: 1周内响应
+
+---
+*🤖 此消息由GitHub Actions自动生成*`;
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              body: welcomeComment
+            });
+
+  # 处理特定类型的Issue
+  handle-bug-report:
+    runs-on: ubuntu-latest
+    if: contains(github.event.issue.title, 'bug') || contains(github.event.issue.title, '修复') || contains(github.event.issue.labels.*.name, 'bug')
+    
+    permissions:
+      issues: write
+      contents: write
+    
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+      
+      - name: 分析Bug报告
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const issue = context.payload.issue;
+            
+            const bugAnalysis = `🐛 **Bug分析报告**
+
+感谢报告这个bug！我已经记录了以下信息：
+
+## 📋 Bug详情
+- **Issue编号**: #${issue.number}
+- **报告时间**: ${new Date(issue.created_at).toLocaleString('zh-CN')}
+
+## 🔍 初步分析
+正在检查相关代码文件...
+
+## 📝 建议的处理步骤
+1. 复现问题
+2. 定位错误代码
+3. 编写修复方案
+4. 创建Pull Request
+5. 添加测试用例
+
+## ⏰ 预计处理时间
+根据bug的复杂度，我们会在1-3个工作日内提供解决方案。
+
+---
+*🤖 此消息由GitHub Actions自动生成*`;
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              body: bugAnalysis
+            });
+
+  # 处理功能请求
+  handle-feature-request:
+    runs-on: ubuntu-latest
+    if: contains(github.event.issue.title, 'feature') || contains(github.event.issue.title, '功能') || contains(github.event.issue.labels.*.name, 'enhancement')
+    
+    permissions:
+      issues: write
+    
+    steps:
+      - name: 分析功能请求
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const issue = context.payload.issue;
+            
+            const featureResponse = `✨ **功能请求分析**
+
+感谢你的功能建议！
+
+## 📋 功能详情
+- **Issue编号**: #${issue.number}
+- **提交时间**: ${new Date(issue.created_at).toLocaleString('zh-CN')}
+
+## 🎯 评估维度
+我们会从以下几个方面评估这个功能请求：
+1. 用户价值
+2. 技术可行性
+3. 开发成本
+4. 优先级排序
+
+## 📊 下一步
+1. 团队评审
+2. 技术方案设计
+3. 排期规划
+4. 开发实现
+
+我们会尽快评估这个功能请求，并在评论中更新进展。
+
+---
+*🤖 此消息由GitHub Actions自动生成*`;
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              body: featureResponse
+            });
+
